@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>College ID Scanner</title>
+
+    <link
+        rel="stylesheet"
+        href="/style.css"
+    >
+
+    <!-- QR Scanner library -->
+    <script
+        src="https://unpkg.com/html5-qrcode"
+        type="text/javascript">
+    </script>
+</head>
+
+<body>
+
+    <main class="app">
+
+        <!-- Header -->
+
+        <header class="header">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button id="logout-button" type="button">Log out</button></div>
+            <h1>College ID Scanner</h1>
+            <p>Scan your college ID QR code</p>
+        </header>
+
+
+        <!-- Scanner -->
+
+        <section class="scanner-card">
+
+            <div id="reader"></div>
+
+            <button
+                id="start-camera"
+                class="primary-button"
+            >
+                Start Camera
+            </button>
+
+            <p
+                id="scanner-status"
+                class="scanner-status"
+            >
+                Camera is not active
+            </p>
+
+        </section>
+
+        <section class="set-exit-time">
+            <div class="input-time">
+                <label for="exittime">Set Exit Time</label>
+                <input type="time" id="exittime">
+                <button id="exittimeconfirm">Set Time</button>
+            </div>
+        </section>
+
+
+        <!-- Result -->
+
+        <section class="scan-history-card">
+
+            <div class="history-header">
+                <h2>Scan History</h2>
+                <span id="scan-count">0 scans</span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>Status</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="scan-history">
+                        <!-- Rows added by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- Error -->
+
+        <section
+            id="error-card"
+            class="error-card hidden"
+        >
+            <div class="error-icon">!</div>
+
+            <h2>Scan Failed</h2>
+
+            <p id="error-message">
+                Something went wrong.
+            </p>
+        </section>
+
+
+        <div
+            id="approval-modal"
+            class="modal hidden"
+        >
+            <div class="modal-content">
+
+                <div class="warning-icon">!</div>
+
+                <h2>Early Exit Warning</h2>
+
+                <p id="approval-message">
+                    This student is attempting to exit before
+                    the permitted exit time.
+                </p>
+
+                <p class="approval-note">
+                    Approve only if the student has valid permission
+                    and can provide the required note.
+                </p>
+
+                <div class="modal-actions">
+
+                    <button
+                        id="cancel-approval"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        id="approve-early-exit"
+                        class="approve-button"
+                    >
+                        Approve Exit
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Footer -->
+
+        <footer>
+            College Entry Management System
+        </footer>
+
+    </main>
+
+
+    <script src="/config.js"></script>
+    <script
+        src="/script.js">
+    </script>
+
+</body>
+
+</html>

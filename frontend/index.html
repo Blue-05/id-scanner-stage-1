@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Entry System | Login</title>
+  <link rel="stylesheet" href="/login.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark">⌂</div>
+      <p class="eyebrow">CAMPUS OPERATIONS</p>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Sign in to the College Entry Management System.</p>
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+               autocomplete="current-password" required>
+        <button id="login-button" type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+      <p class="footer-note">Authorized college personnel only</p>
+    </section>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/login.js"></script>
+</body>
+</html>

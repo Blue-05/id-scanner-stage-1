@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus | Admin Dashboard</title>
+<style>
+:root{
+  --bg:#FFF1DF;--card:#fffaf4;--text:#292d29;--muted:#85877f;
+  --line:#eee5d9;--green:#51765d;--green-bg:#e8f1e9;
+  --orange:#c67b40;--red:#bd5a4b;--shadow:0 5px 24px #4938200a
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{min-height:100vh}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:245px;background:var(--card);
+  border-right:1px solid var(--line);padding:23px 16px;overflow:auto;
+  display:flex;flex-direction:column
+}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 28px}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:var(--green);color:white;display:grid;place-items:center;font-size:20px}
+.brand-name{font-size:17px;font-weight:750}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px}
+.section-label{font-size:10px;letter-spacing:1.2px;color:#a39f95;font-weight:700;margin:10px 11px}
+.nav-link,.course-toggle,.class-button{
+  width:100%;border:0;background:transparent;text-align:left;border-radius:8px
+}
+.nav-link{padding:11px 12px;color:#777b73;margin:2px 0}
+.nav-link:hover,.nav-link.active{background:#f1eddf;color:#45664d;font-weight:650}
+.course-title{display:flex;justify-content:space-between;align-items:center;margin-top:23px}
+.course-toggle{padding:9px 10px;font-weight:650;color:#565b53}
+.course-toggle:hover{background:#f7f1e8}
+.course-toggle span:last-child{float:right;color:#999}
+.class-list{padding:0 0 5px 13px}
+.class-button{padding:8px 9px 8px 25px;color:#777b73;font-size:12px;position:relative}
+.class-button:before{content:"";position:absolute;left:12px;top:14px;width:5px;height:5px;border-radius:50%;background:#c8c7bd}
+.class-button:hover,.class-button.selected{background:#edf2eb;color:#45664d;font-weight:650}
+.class-button.selected:before{background:#557860}
+.course.closed .class-list{display:none}
+.course.closed .course-toggle span:last-child{transform:rotate(-90deg)}
+.sidebar-bottom{margin-top:auto;padding:12px 5px 0}
+.gate-card{background:#edf2eb;border-radius:10px;padding:13px;font-size:11px;color:#486a50;font-weight:650}
+.gate-card small{display:block;color:#858b80;font-weight:400;line-height:1.5;margin-top:6px}
+.main{margin-left:245px;padding:0 32px 35px;max-width:1700px}
+.topbar{height:72px;border-bottom:1px solid #ebdfcd;display:flex;align-items:center;justify-content:space-between}
+.crumb{color:#909188;font-size:12px}.crumb strong{color:#42473f}
+.top-actions,.buttons{display:flex;align-items:center;gap:9px}
+.icon-btn,.button{
+  border:1px solid var(--line);background:var(--card);border-radius:9px;
+  height:36px;padding:0 11px;color:#60645c
+}
+.icon-btn{width:36px;padding:0;font-size:17px}
+.button{font-size:11px;font-weight:650}
+.button:hover,.icon-btn:hover{background:white}
+.button.primary{background:var(--green);border-color:var(--green);color:white}
+.profile{font-size:11px;font-weight:700;margin-left:5px}
+.profile small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;padding:27px 0 20px}
+.eyebrow{font-size:10px;letter-spacing:1px;color:#929187;font-weight:700;margin-bottom:7px}
+h1{font-size:25px;letter-spacing:-.7px;margin:0}
+.page-head p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.date{font-size:10px;color:#73776e;background:var(--card);border:1px solid var(--line);padding:10px;border-radius:8px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+.card,.panel{background:var(--card);border:1px solid #f0e7db;border-radius:12px;box-shadow:var(--shadow)}
+.card{padding:15px 16px;min-height:105px}
+.stat-label{font-size:11px;color:#81847b}
+.stat-number{font-size:26px;font-weight:750;margin-top:8px}
+.stat-note{font-size:10px;color:#8a8c83;margin-top:3px}
+.content{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:15px;align-items:start}
+.panel-head{padding:16px 17px 12px;display:flex;justify-content:space-between;align-items:center}
+.panel-title{font-weight:700;font-size:14px}
+.panel-note{font-size:10px;color:#94958d;margin-top:4px}
+.live{font-size:10px;color:#69806b;background:#edf3eb;border-radius:6px;padding:6px 8px}
+.toolbar{display:flex;gap:8px;padding:0 17px 12px}
+.search{position:relative;flex:1}
+.search input,.toolbar select{
+  height:34px;border:1px solid #ebe5db;border-radius:8px;background:#fffdf9;
+  padding:0 10px;font-size:11px;outline:none;color:var(--text)
+}
+.search input{width:100%;padding-left:31px}
+.search span{position:absolute;left:10px;top:7px;color:#999}
+.toolbar select{max-width:135px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;background:#faf5ed;color:#99998f;font-size:9px;letter-spacing:.5px;padding:10px 13px}
+td{font-size:10.5px;color:#62665e;padding:10px 13px;border-bottom:1px solid #f2ece3}
+tr:last-child td{border-bottom:0}
+.student{display:flex;align-items:center;gap:8px}
+.initials{width:27px;height:27px;border-radius:8px;background:#e8eee5;color:#5d765f;display:grid;place-items:center;font-size:9px;font-weight:700}
+.student-name{font-weight:650;color:#42473f}
+.student-id{font-size:9px;color:#a0a096;margin-top:3px}
+.pill{font-size:9px;font-weight:650;padding:5px 7px;border-radius:6px}
+.entry{background:#eaf2e9;color:#5a785e}.exit{background:#f3eee5;color:#88734f}.blocked{background:#fbeae6;color:#b15c4f}
+.result-blocked{color:#b35f51}
+.table-foot{border-top:1px solid #f1eade;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#999}
+.table-foot button{border:0;background:none;color:var(--green);font-weight:650}
+.right{display:grid;gap:14px}
+.presence,.alerts{padding:16px}
+.presence-total{display:flex;justify-content:space-between;align-items:baseline;margin:17px 0 8px}
+.presence-total strong{font-size:24px}
+.presence-total span,.legend{font-size:10px;color:#85877f}
+.track{height:8px;border-radius:8px;background:#eee8df;overflow:hidden}
+.track i{height:100%;display:block;background:#66846a;border-radius:8px}
+.legend{display:flex;justify-content:space-between;gap:5px;margin-top:9px;font-size:9px}
+.class-stats{border-top:1px solid #f0e9df;margin-top:15px;padding-top:7px}
+.class-stat{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:10px;color:#6f736a}
+.class-stat span:first-child{flex:1}
+.class-stat strong{font-size:10px}
+.mini-track{height:5px;width:65px;background:#eee9e0;border-radius:5px;overflow:hidden}
+.mini-track i{height:100%;display:block;background:#9cad91}
+.alert{display:flex;gap:9px;border-top:1px solid #f1eade;padding-top:12px;margin-top:12px}
+.alert-icon{color:#b86c58;background:#fbede7;border-radius:7px;padding:6px;height:28px}
+.alert strong{display:block;font-size:10px}
+.alert small{display:block;color:#92938b;font-size:9px;margin-top:4px;line-height:1.4}
+.alert time{margin-left:auto;color:#a4a49b;font-size:9px}
+.empty{text-align:center;padding:30px;color:#999;font-size:11px}
+.modal-backdrop{position:fixed;inset:0;background:#27292270;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal-backdrop.open{display:flex}
+.modal{width:min(420px,100%);background:var(--card);border-radius:14px;padding:20px;box-shadow:0 22px 70px #0003}
+.modal h2{font-size:17px;margin:0}
+.modal p,.hint{font-size:11px;color:var(--muted)}
+.modal input{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin:8px 0;outline:none}
+.modal-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.scan-result{display:none;padding:11px;border-radius:8px;margin-top:12px;font-size:11px;line-height:1.5}
+.scan-result.show{display:block}
+.success{background:var(--green-bg);color:#4f7455}.warning{background:#fbeae6;color:#a95649}.error{background:#f6f0e4;color:#866f49}
+body.dark{--bg:#20231f;--card:#292d28;--text:#eee9df;--muted:#a2a49a;--line:#393d37;--shadow:0 5px 24px #0002}
+body.dark .main,body.dark .sidebar{color:var(--text)}
+body.dark .sidebar,body.dark .card,body.dark .panel{border-color:#393d37}
+body.dark .nav-link:hover,body.dark .nav-link.active,body.dark .class-button:hover,body.dark .class-button.selected{background:#353e35;color:#c7d7c6}
+body.dark .course-toggle,body.dark td,body.dark .student-name{color:#d1d1c5}
+body.dark th,body.dark .search input,body.dark .toolbar select{background:#30342f;color:#d8d8ce}
+body.dark td,body.dark th,.dark .table-foot{border-color:#393d37}
+body.dark .gate-card{background:#303b31;color:#bed0bc}
+body.dark .gate-card small{color:#b2b9ae}
+body.dark .date,.dark .button,.dark .icon-btn{background:#30342f;color:#ddd}
+@media(max-width:950px){.sidebar{width:215px}.main{margin-left:215px;padding:0 18px 25px}.content{grid-template-columns:1fr}.right{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){
+  .sidebar{width:270px;transform:translateX(-100%);transition:.2s;z-index:4}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 25px #0002}
+  .main{margin-left:0;padding:0 13px 22px}
+  .menu{display:inline-block!important}
+  .topbar{height:60px}
+  .page-head{align-items:flex-start;gap:8px;padding:20px 0}
+  h1{font-size:21px}.date,.profile,.export{display:none!important}
+  .summary{grid-template-columns:repeat(2,1fr);gap:8px}
+  .card{padding:12px;min-height:96px}.stat-number{font-size:23px}
+  .right{grid-template-columns:1fr}
+  .toolbar{padding:0 10px 10px}.panel-head{padding:14px 11px}
+  th,td{padding:9px}.toolbar select{max-width:110px}
+}
+.menu{display:none}
+
+.profile-actions{display:flex;align-items:center;gap:8px}.logout{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;font-size:11px}.toolbar select{cursor:pointer}.refresh-status{font-size:10px;color:var(--muted);margin-left:4px}.alert-empty{font-size:11px;color:var(--muted);padding:16px 0}.class-count{font-size:9px;color:#999;margin-left:5px}.activity-meta{display:block;font-size:9px;color:#9a9b92;margin-top:3px}.button:disabled{opacity:.6;cursor:wait}
+body.dark .logout{background:#30342f;color:#ddd;border-color:#393d37}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">⌂</div><div><div class="brand-name">Campus</div><div class="brand-sub">SMART ENTRY SYSTEM</div></div></div>
+    <div class="section-label">WORKSPACE</div>
+    <button class="nav-link active" data-scroll="overview">▦ &nbsp; Overview</button>
+    <button class="nav-link" data-scroll="activity">↔ &nbsp; Gate activity</button>
+    <button class="nav-link" data-scroll="alerts">⚠ &nbsp; Exit alerts <span id="sideAlerts">0</span></button>
+    <div class="section-label course-title">COURSES &amp; CLASSES <span>⌄</span></div>
+    <div id="courses"><div class="empty">Loading classes…</div></div>
+    <div class="sidebar-bottom"><div class="gate-card">● Main gate activity<small>Dashboard figures are loaded from the college database.</small></div></div>
+  </aside>
+
+  <main class="main" id="overview">
+    <header class="topbar">
+      <button class="icon-btn menu" id="menuButton">☰</button>
+      <div class="crumb">Campus &nbsp;/&nbsp; <strong>Overview</strong></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeButton" title="Toggle dark mode">◐</button>
+        <button class="icon-btn" id="refreshIcon" title="Refresh dashboard">↻</button>
+        <div class="profile" id="profileName">Admin<small>Campus office</small></div>
+        <button class="logout" id="logoutButton">Log out</button>
+      </div>
+    </header>
+
+    <section class="page-head">
+      <div><div class="eyebrow" id="weekday">CAMPUS OPERATIONS</div><h1 id="greeting">Campus overview</h1><p>Live student presence and gate activity from the college database.</p></div>
+      <div class="buttons">
+        <div class="date" id="today">Loading date…</div>
+        <button class="button export" id="exportButton">↓ Export CSV</button>
+        <button class="button primary" id="refreshButton">↻ Refresh</button>
+      </div>
+    </section>
+
+    <section class="summary">
+      <article class="card"><div class="stat-label">Total students</div><div class="stat-number" id="total">—</div><div class="stat-note">Across all enrolled classes</div></article>
+      <article class="card"><div class="stat-label">Currently on campus</div><div class="stat-number" id="present">—</div><div class="stat-note" id="percent">—</div></article>
+      <article class="card"><div class="stat-label">Exited today</div><div class="stat-number" id="exited">—</div><div class="stat-note">Latest recorded status is exit</div></article>
+      <article class="card"><div class="stat-label">Early exit blocked</div><div class="stat-number" id="blocked">—</div><div class="stat-note">Declined early-exit attempts today</div></article>
+    </section>
+
+    <section class="content">
+      <article class="panel" id="activity">
+        <div class="panel-head"><div><div class="panel-title">Recent gate activity</div><div class="panel-note" id="activityNote">Latest entry, exit and blocked events</div></div><span class="live">● Database connected</span></div>
+        <div class="toolbar">
+          <label class="search"><span>⌕</span><input id="search" placeholder="Search student or ID"></label>
+          <select id="eventFilter"><option value="all">All activity</option><option value="Entry">Entry only</option><option value="Exit">Exit only</option><option value="Blocked">Blocked only</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>CLASS</th><th>ACTIVITY</th><th>TIME</th><th>GATE RESULT</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>No matching activity found.</div></div>
+        <div class="table-foot"><span id="rowCount">Loading activity…</span><button id="showMore">View all activity →</button></div>
+      </article>
+
+      <div class="right">
+        <article class="panel presence">
+          <div class="panel-title">Campus presence</div><div class="panel-note">Student status for the selected view</div>
+          <div class="presence-total"><strong id="ratio">— / —</strong><span>on campus</span></div>
+          <div class="track"><i id="progress" style="width:0%"></i></div>
+          <div class="legend"><span id="presentLabel">● On campus —</span><span id="exitLabel">● Exited —</span><span id="absentLabel">● Not arrived —</span></div>
+          <div class="class-stats" id="classStats"></div>
+        </article>
+        <article class="panel alerts" id="alerts">
+          <div class="panel-title">Needs attention <span id="alertCount">0 today</span></div>
+          <div id="alertList"><div class="alert-empty">Loading alerts…</div></div>
+        </article>
+      </div>
+    </section>
+    <div class="refresh-status" id="refreshStatus" aria-live="polite"></div>
+  </main>
+</div>
+<script src="/config.js"></script>
+<script>
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:8000";
+const TOKEN_KEY = "campus_access_token";
+const token = sessionStorage.getItem(TOKEN_KEY);
+let dashboard = null;
+let activeClass = "";
+let eventType = "all";
+let query = "";
+let showAll = false;
+
+function authHeaders(extra = {}) {
+  return { ...extra, ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function parseLocalDate(value) {
+  // Database timestamps are naive IST values; append the local offset for display.
+  return new Date(value.endsWith("Z") || /[+-]\d\d:\d\d$/.test(value) ? value : `${value}+05:30`);
+}
+function formatTime(value) {
+  return parseLocalDate(value).toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"});
+}
+function currentStats() {
+  if (!activeClass) return dashboard.summary;
+  const group = dashboard.class_stats.find(item => item.label === activeClass);
+  return group || {total:0,present:0,exited:0,not_arrived:0,blocked:0};
+}
+function currentEvents() {
+  return dashboard.activity.filter(item =>
+    (!activeClass || item.class_label === activeClass) &&
+    (eventType === "all" || item.activity === eventType) &&
+    (!query || `${item.student_name} ${item.student_id} ${item.class_label}`.toLowerCase().includes(query))
+  ).sort((a,b) => parseLocalDate(b.timestamp) - parseLocalDate(a.timestamp));
+}
+function buildSidebar() {
+  const groups = new Map();
+  dashboard.class_stats.forEach(item => {
+    if (!groups.has(item.course)) groups.set(item.course, []);
+    groups.get(item.course).push(item);
+  });
+  const host = document.getElementById("courses");
+  host.innerHTML = [...groups.entries()].map(([course, classes]) => `
+    <div class="course">
+      <button class="course-toggle" type="button">${escapeHtml(course)}<span>⌄</span></button>
+      <div class="class-list">${classes.map(item => `<button class="class-button ${activeClass===item.label?'selected':''}" type="button" data-class="${escapeHtml(item.label)}">Year ${item.year}<span class="class-count">${item.total}</span></button>`).join("")}</div>
+    </div>`).join("") || '<div class="empty">No classes found.</div>';
+  host.querySelectorAll(".course-toggle").forEach(button => button.addEventListener("click", () => button.parentElement.classList.toggle("closed")));
+  host.querySelectorAll(".class-button").forEach(button => button.addEventListener("click", () => {
+    activeClass = activeClass === button.dataset.class ? "" : button.dataset.class;
+    showAll = false;
+    buildSidebar(); render();
+  }));
+}
+function renderStats() {
+  const stats = currentStats();
+  const total = stats.total ?? stats.total_students ?? 0;
+  const present = stats.present ?? 0;
+  const exited = stats.exited ?? 0;
+  const absent = stats.not_arrived ?? 0;
+  const blocked = activeClass ? (stats.blocked ?? 0) : dashboard.summary.blocked_today;
+  document.getElementById("total").textContent = total;
+  document.getElementById("present").textContent = present;
+  document.getElementById("exited").textContent = exited;
+  document.getElementById("blocked").textContent = String(blocked).padStart(2,"0");
+  document.getElementById("percent").textContent = `${total ? (present/total*100).toFixed(1) : "0.0"}% of students`;
+  document.getElementById("ratio").textContent = `${present} / ${total}`;
+  document.getElementById("progress").style.width = `${total ? present/total*100 : 0}%`;
+  document.getElementById("presentLabel").textContent = `● On campus ${present}`;
+  document.getElementById("exitLabel").textContent = `● Exited ${exited}`;
+  document.getElementById("absentLabel").textContent = `● Not arrived ${absent}`;
+  document.getElementById("sideAlerts").textContent = String(dashboard.summary.blocked_today).padStart(2,"0");
+  document.getElementById("alertCount").textContent = `${dashboard.summary.blocked_today} today`;
+  const classes = activeClass ? dashboard.class_stats.filter(c => c.label === activeClass) : dashboard.class_stats;
+  document.getElementById("classStats").innerHTML = classes.slice(0,6).map(item => `
+    <div class="class-stat"><span>${escapeHtml(item.course)} · Year ${item.year}</span><strong>${item.present}/${item.total}</strong><span class="mini-track"><i style="width:${item.total ? item.present/item.total*100 : 0}%"></i></span></div>
+  `).join("") || '<div class="alert-empty">No class data available.</div>';
+}
+function renderRows() {
+  const list = currentEvents();
+  const visible = showAll ? list : list.slice(0,10);
+  const tbody = document.getElementById("rows");
+  tbody.innerHTML = visible.map(item => {
+    const initials = item.student_name.split(/\s+/).map(part => part[0] || "").slice(0,2).join("").toUpperCase();
+    const activityClass = item.activity.toLowerCase();
+    return `<tr>
+      <td><div class="student"><span class="initials">${escapeHtml(initials)}</span><span><span class="student-name">${escapeHtml(item.student_name)}</span><span class="student-id">${escapeHtml(item.student_id)}</span></span></div></td>
+      <td>${escapeHtml(item.class_label)}</td>
+      <td><span class="pill ${activityClass}">${item.activity === "Blocked" ? "Early exit blocked" : escapeHtml(item.activity)}</span></td>
+      <td>${escapeHtml(formatTime(item.timestamp))}<span class="activity-meta">${escapeHtml(parseLocalDate(item.timestamp).toLocaleDateString("en-IN"))}</span></td>
+      <td class="${item.activity === "Blocked" ? "result-blocked" : ""}">${escapeHtml(item.result)}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("empty").hidden = visible.length > 0;
+  document.getElementById("rowCount").textContent = `Showing ${visible.length} of ${list.length} loaded events`;
+  document.getElementById("showMore").textContent = showAll ? "Show recent ↑" : "View all activity →";
+  document.getElementById("showMore").hidden = list.length <= 10;
+  document.getElementById("activityNote").textContent = activeClass ? `Gate activity for ${activeClass}` : "Latest entry, exit and blocked events across campus";
+}
+function renderAlerts() {
+  const alerts = dashboard.alerts.filter(item => !activeClass || item.class_label === activeClass);
+  const host = document.getElementById("alertList");
+  if (!alerts.length) {
+    host.innerHTML = '<div class="alert-empty">No early-exit attempts have been recorded.</div>';
+    return;
+  }
+  host.innerHTML = alerts.slice(0,6).map(item => `
+    <div class="alert"><span class="alert-icon">!</span><div><strong>${escapeHtml(item.student_name)} · ${escapeHtml(item.student_id)}</strong><small>${escapeHtml(item.message)}<br>${escapeHtml(item.class_label)}</small></div><time>${escapeHtml(formatTime(item.timestamp))}</time></div>
+  `).join("");
+}
+function render() { renderStats(); renderRows(); renderAlerts(); }
+async function loadDashboard() {
+  const status = document.getElementById("refreshStatus");
+  const button = document.getElementById("refreshButton");
+  button.disabled = true;
+  status.textContent = "Refreshing dashboard…";
+  try {
+    const response = await fetch(`${API_URL}/api/admin/dashboard`, {headers:authHeaders()});
+    if (response.status === 401 || response.status === 403) throw new Error("Your admin session has expired or lacks permission. Please sign in again.");
+    if (!response.ok) { const data = await response.json().catch(()=>({})); throw new Error(data.detail || "Unable to load dashboard data."); }
+    dashboard = await response.json();
+    const date = parseLocalDate(`${dashboard.date}T12:00:00`);
+    document.getElementById("today").textContent = date.toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"});
+    document.getElementById("weekday").textContent = `${date.toLocaleDateString("en-US",{weekday:"long"}).toUpperCase()} · CAMPUS OPERATIONS`;
+    const hour = new Date().getHours();
+    document.getElementById("greeting").textContent = `Good ${hour<12?"morning":hour<17?"afternoon":"evening"}, Admin`;
+    buildSidebar(); render();
+    status.textContent = `Last updated ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",second:"2-digit"})}`;
+  } catch (error) {
+    status.textContent = error.message;
+    if (error.message.includes("session has expired")) { sessionStorage.removeItem(TOKEN_KEY); window.location.replace("/"); }
+  } finally { button.disabled = false; }
+}
+
+async function initialize() {
+  if (!token) { window.location.replace("/"); return; }
+  try {
+    const response = await fetch(`${API_URL}/api/auth/me`, {headers:authHeaders()});
+    if (!response.ok) throw new Error("Session expired");
+    const user = await response.json();
+    if (user.role !== "admin") throw new Error("Admin account required");
+    document.getElementById("profileName").innerHTML = `${escapeHtml(user.username)}<small>Campus administrator</small>`;
+    await loadDashboard();
+  } catch (error) {
+    sessionStorage.removeItem(TOKEN_KEY); window.location.replace("/");
+  }
+}
+
+document.querySelectorAll("[data-scroll]").forEach(button => button.addEventListener("click", () => {
+  document.getElementById(button.dataset.scroll).scrollIntoView({behavior:"smooth"});
+  document.querySelectorAll(".nav-link").forEach(item => item.classList.toggle("active", item === button));
+  document.getElementById("sidebar").classList.remove("open");
+}));
+document.getElementById("search").addEventListener("input", event => {query=event.target.value.trim().toLowerCase();renderRows();});
+document.getElementById("eventFilter").addEventListener("change", event => {eventType=event.target.value;renderRows();});
+document.getElementById("showMore").addEventListener("click", () => {showAll=!showAll;renderRows();});
+document.getElementById("themeButton").addEventListener("click", () => document.body.classList.toggle("dark"));
+document.getElementById("menuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+document.getElementById("refreshButton").addEventListener("click", loadDashboard);
+document.getElementById("refreshIcon").addEventListener("click", loadDashboard);
+document.getElementById("logoutButton").addEventListener("click", () => {sessionStorage.removeItem(TOKEN_KEY);window.location.replace("/");});
+document.getElementById("exportButton").addEventListener("click", () => {
+  if (!dashboard) return;
+  const rows = [["Student ID","Name","Course","Year","Class","Activity","Timestamp","Result"], ...currentEvents().map(item => [item.student_id,item.student_name,item.course,item.year,item.class_label,item.activity,item.timestamp,item.result])];
+  const csv = rows.map(row => row.map(value => `"${String(value ?? "").replaceAll('"','""')}"`).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  const link = document.createElement("a"); link.href=url; link.download="campus-gate-activity.csv"; link.click(); URL.revokeObjectURL(url);
+});
+initialize();
+// Keep the admin overview fresh without requiring a manual reload.
+setInterval(() => { if (!document.hidden && token) loadDashboard(); }, 30000);
+</script>
+</body>
+</html>
